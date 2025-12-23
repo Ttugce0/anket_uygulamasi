@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <title>Anket Oluştur</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gradient-to-tr from-gray-100 to-white min-h-screen font-sans py-12 px-4">
+
+  <div class="max-w-3xl mx-auto p-8 bg-white shadow-xl rounded-2xl border border-gray-200">
+    <h2 class="text-3xl font-bold text-center text-indigo-700 mb-6">📋 Yeni Anket Oluştur</h2>
+
+    <form id="anketForm" class="space-y-6">
+
+      <!-- Anket Başlığı -->
+      <div>
+        <input type="text" id="baslik" placeholder="Anket Başlığı" required
+               class="w-full border border-gray-300 rounded-xl px-4 py-3 focus:ring-2 focus:ring-indigo-400 focus:outline-none transition" />
+      </div>
+
+      <!-- Açıklama -->
+      <div>
+        <textarea id="aciklama" placeholder="Açıklama" required
+                  class="w-full border border-gray-300 rounded-xl px-4 py-3 h-28 focus:ring-2 focus:ring-indigo-400 focus:outline-none transition resize-none"></textarea>
+      </div>
+
+      <!-- Gizlilik -->
+      <div>
+        <label class="block font-medium text-gray-700 mb-1">🔐 Gizlilik Tipi:</label>
+        <select id="gizlilik"
+                class="w-full border border-gray-300 rounded-xl px-4 py-3 bg-white focus:ring-2 focus:ring-indigo-400 focus:outline-none transition">
+          <option value="acik">Açık Beyanlı</option>
+          <option value="gizli">Gizli Beyanlı</option>
+        </select>
+      </div>
+
+      <!-- Bitiş Tarihi -->
+      <div>
+        <label class="block font-medium text-gray-700 mb-1">📅 Bitiş Tarihi:</label>
+        <input type="date" id="bitisTarihi" required
+               class="w-full border border-gray-300 rounded-xl px-4 py-3 focus:ring-2 focus:ring-indigo-400 focus:outline-none transition bg-white" />
+      </div>
+
+      <!-- Şablon Seç -->
+      <div>
+        <label for="sablon-sec" class="block font-medium text-gray-700 mb-1">📂 Şablon Seç:</label>
+        <select id="sablon-sec"
+                class="w-full border border-gray-300 rounded-xl px-4 py-3 bg-white focus:ring-2 focus:ring-indigo-400 focus:outline-none transition">
+          <option value="">-- Şablon Seçin --</option>
+        </select>
+      </div>
+
+      <hr class="my-6 border-gray-300">
+
+      <!-- Dinamik Sorular Alanı -->
+      <div id="soruAlani" class="space-y-4">
+        <!-- Sorular buraya eklenecek -->
+      </div>
+
+      <!-- Şablon Kaydet -->
+      <div class="flex items-center gap-3">
+        <input type="checkbox" id="sablonKaydet"
+               class="w-5 h-5 text-indigo-600 border-gray-300 rounded focus:ring-indigo-500" />
+        <label for="sablonKaydet" class="text-sm text-gray-700 font-medium">Bu formu şablon olarak da kaydet</label>
+      </div>
+
+      <!-- Üyelere Özel -->
+      <div class="flex items-center gap-3">
+        <input type="checkbox" id="uyelereOzel"
+               class="w-5 h-5 text-indigo-600 border-gray-300 rounded focus:ring-indigo-500" />
+        <label for="uyelereOzel" class="text-sm text-gray-700 font-medium">Bu anket sadece giriş yapmış üyeler tarafından görüntülenebilir</label>
+      </div>
+
+      <!-- Gruba Özel -->
+      <div class="flex items-center gap-3">
+        <input type="checkbox" id="grubaOzel"
+               class="w-5 h-5 text-indigo-600 border-gray-300 rounded focus:ring-indigo-500" />
+        <label for="grubaOzel" class="text-sm text-gray-700 font-medium">Bu anket belirli bir <b>gruba özel</b> olsun</label>
+      </div>
+
+      <!-- İzinli Gruplar (sadece gruba özel seçilince görünür) -->
+      <div id="grupKutu" class="hidden mt-2">
+        <label for="allowed-groups" class="block font-medium text-gray-700 mb-1">İzinli Gruplar:</label>
+        <textarea id="allowed-groups"
+                  class="w-full border border-gray-300 rounded-xl px-4 py-3 focus:ring-2 focus:ring-indigo-400 focus:outline-none transition"
+                  placeholder="örn: ogrenci, akademisyen, yonetici"
+                  rows="2"></textarea>
+        <p class="text-xs text-gray-500 mt-1">
+          Virgül ile ayırarak birden fazla grup yazabilirsiniz. (Örn: <code>ogrenci, akademisyen</code>)
+        </p>
+
+        <!-- 🔥 Kullanıcının kendi gruplarından seçim yapabilmesi için -->
+        <div id="grupListesi" class="mt-3 space-y-2"></div>
+      </div>
+
+      <!-- Butonlar -->
+      <div class="flex flex-col sm:flex-row gap-4 mt-4">
+        <button type="button" id="soruEkleBtn"
+                class="w-full sm:w-1/2 bg-yellow-500 hover:bg-yellow-600 text-white px-5 py-3 rounded-xl font-semibold transition">
+          ➕ Soru Ekle
+        </button>
+        <button type="submit"
+                class="w-full sm:w-1/2 bg-indigo-600 hover:bg-indigo-700 text-white px-5 py-3 rounded-xl font-semibold transition">
+          ✅ Anketi Oluştur
+        </button>
+      </div>
+
+      <p id="anketHata" class="text-red-600 font-semibold mt-3"></p>
+    </form>
+  </div>
+
+  <script src="js/anket.js"></script>
+
+  <!-- Göster/gizle mantığı -->
+  <script>
+  document.addEventListener('DOMContentLoaded', () => {
+    const grubaOzel   = document.getElementById('grubaOzel');
+    const grupKutu    = document.getElementById('grupKutu');
+    const uyelereOzel = document.getElementById('uyelereOzel');
+
+    function toggleGroupBox() {
+      if (grubaOzel.checked) {
+        grupKutu.classList.remove('hidden');
+        // Gruba özel seçiliyse üyeler kutusunu da işaretle
+        if (uyelereOzel) uyelereOzel.checked = true;
+      } else {
+        grupKutu.classList.add('hidden');
+      }
+    }
+
+    grubaOzel?.addEventListener('change', toggleGroupBox);
+    toggleGroupBox(); // sayfa açıldığında da kontrol et
+  });
+  </script>
+</body>
+</html>

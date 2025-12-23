@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <title>Kontrol Paneli - Anket Uygulaması</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" rel="stylesheet">
+  <style>
+    body { background: linear-gradient(to right, #f9fafc, #f3f4f6); }
+    .fade-up { opacity: 0; transform: translateY(30px); transition: opacity 0.6s ease-out, transform 0.6s ease-out; }
+    .fade-up.show { opacity: 1; transform: translateY(0); }
+    .panel-wrap { position: fixed; inset: 0; z-index: 50; display: none; }
+    .panel-wrap.active { display: block; }
+    .panel-backdrop { position: absolute; inset: 0; background: rgba(0,0,0,.35); opacity: 0; transition: opacity .2s; }
+    .panel-wrap.active .panel-backdrop { opacity: 1; }
+    .panel { position: absolute; right: 0; top: 0; bottom: 0; width: 100%; max-width: 960px; transform: translateX(100%); transition: transform .2s; }
+    .panel-wrap.active .panel { transform: translateX(0); }
+  </style>
+</head>
+<body class="min-h-screen px-4 py-10 flex items-center justify-center">
+  <div class="max-w-5xl w-full">
+    <!-- Başlık -->
+    <div class="text-center mb-12">
+      <h1 class="text-4xl font-extrabold text-gray-800 mb-3">Anket Uygulamasına Hoş Geldiniz 🎉</h1>
+      <p class="text-lg text-gray-600">Yeni bir anket oluşturun ya da hazır şablonlarla hızla başlayın.</p>
+    </div>
+
+   <!-- Kartlar -->
+   <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-10">
+
+      <!-- Kart 1 -->
+      <div class="fade-up bg-white rounded-3xl shadow-lg hover:shadow-2xl transition duration-300 p-10 text-center">
+        <div class="text-indigo-600 text-5xl mb-4"><i class="fas fa-pen-nib"></i></div>
+        <h2 class="text-2xl font-semibold text-gray-800 mb-2">Sıfırdan Anket Oluştur</h2>
+        <p class="text-gray-600 mb-6">Kendi sorularınızı yazarak sıfırdan bir anket hazırlayın.</p>
+        <a href="anket_olustur.html" class="inline-block bg-gradient-to-r from-indigo-500 to-blue-600 hover:from-indigo-600 hover:to-blue-700 text-white px-6 py-2 rounded-full font-semibold transition">Ankete Başla</a>
+      </div>
+
+      <!-- Kart 2 -->
+      <div class="fade-up bg-white rounded-3xl shadow-lg hover:shadow-2xl transition duration-300 p-10 text-center">
+        <div class="text-blue-500 text-5xl mb-4"><i class="fas fa-list-ul"></i></div>
+        <h2 class="text-2xl font-semibold text-gray-800 mb-2">Topluluk Anketleri</h2>
+        <p class="text-gray-600 mb-6">Herkese açık ve aktif anketleri keşfet, katılım sayfasına yönlendir.</p>
+        <button id="openPublicPanel" class="inline-block bg-gradient-to-r from-blue-500 to-cyan-500 hover:from-blue-600 hover:to-cyan-600 text-white px-6 py-2 rounded-full font-semibold transition">Anket Listesi</button>
+      </div>
+
+      <!-- Kart 3 -->
+      <div class="fade-up bg-white rounded-3xl shadow-lg hover:shadow-2xl transition duration-300 p-10 text-center">
+        <div class="text-green-500 text-5xl mb-4"><i class="fas fa-layer-group"></i></div>
+        <h2 class="text-2xl font-semibold text-gray-800 mb-2">Hazır Şablonlar</h2>
+        <p class="text-gray-600 mb-6">Önceden hazırlanmış anket şablonlarını kullanarak hızlıca başlayın.</p>
+        <a href="sablonlar.html" class="inline-block bg-gradient-to-r from-green-500 to-emerald-600 hover:from-green-600 hover:to-emerald-700 text-white px-6 py-2 rounded-full font-semibold transition">Şablonları Gör</a>
+      </div>
+   </div>
+
+    <!-- Footer -->
+    <div class="text-center mt-16">
+      <p class="text-gray-400 text-sm">© 2025 Anket Uygulaması • <a href="#" class="text-indigo-500 hover:underline">Gizlilik</a> • <a href="#" class="text-indigo-500 hover:underline">Yardım</a></p>
+    </div>
+  </div>
+
+  <!-- Slide-over Panel -->
+  <section id="publicPanel" class="panel-wrap" aria-hidden="true">
+    <div id="publicBackdrop" class="panel-backdrop"></div>
+    <div class="panel">
+      <div class="h-full bg-white shadow-xl flex flex-col">
+        <!-- header -->
+        <div class="px-6 py-4 border-b flex items-center justify-between">
+          <div>
+            <h3 class="text-lg font-semibold">Herkese Açık Anket Listesi</h3>
+            <p class="text-sm text-gray-600">Aktif anketleri ara, sırala ve katılım sayfasına yönlendir.</p>
+          </div>
+          <button id="closePublicPanel" class="p-2 rounded-lg hover:bg-gray-100" title="Kapat">✕</button>
+        </div>
+
+        <!-- filtre -->
+        <div class="px-6 py-4 border-b flex flex-col md:flex-row gap-3 md:items-center">
+          <div class="flex-1">
+            <input id="searchPublic" type="search" placeholder="Anketlerde ara..." class="w-full rounded-xl border px-4 py-2.5 focus:outline-none focus:ring-2 focus:ring-blue-500" />
+          </div>
+          <div>
+            <select id="sortPublic" class="rounded-xl border px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500">
+              <option value="newest">En yeni</option>
+              <option value="popular">Popüler</option>
+              <option value="ending">Bitişe yakın</option>
+            </select>
+          </div>
+          <button id="applyFilters" class="px-4 py-2 rounded-xl bg-blue-600 text-white hover:bg-blue-700">Uygula</button>
+        </div>
+
+        <!-- liste -->
+        <div id="publicList" class="p-6 grid gap-5 sm:grid-cols-2 overflow-y-auto"></div>
+
+        <!-- footer -->
+        <div class="px-6 py-4 border-t flex items-center justify-between">
+          <p id="publicMeta" class="text-sm text-gray-600"></p>
+          <button id="loadMore" class="px-4 py-2 rounded-xl border hover:bg-gray-50">Daha Fazla Yükle</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- JS -->
+  <script>
+    const BACKEND_BASE = 'http://localhost:5000';
+
+    // Fade-up animasyonu
+    document.addEventListener("DOMContentLoaded", () => {
+      document.querySelectorAll(".fade-up").forEach((el, i) => {
+        setTimeout(() => el.classList.add("show"), 150 * i);
+      });
+    });
+
+    // Panel kontrol
+    const $panelWrap = document.getElementById('publicPanel');
+    const $panelBackdrop = document.getElementById('publicBackdrop');
+    const $openBtn = document.getElementById('openPublicPanel');
+    const $closeBtn = document.getElementById('closePublicPanel');
+
+    $openBtn.addEventListener('click', () => {
+      $panelWrap.classList.add('active');
+      resetAndFetch();
+    });
+    $closeBtn.addEventListener('click', () => $panelWrap.classList.remove('active'));
+    $panelBackdrop.addEventListener('click', () => $panelWrap.classList.remove('active'));
+
+    // State
+    let state = { q: '', sort: 'newest', page: 1, limit: 12, totalPages: 1, loading: false };
+
+    const $list = document.getElementById('publicList');
+    const $meta = document.getElementById('publicMeta');
+    const $search = document.getElementById('searchPublic');
+    const $sort = document.getElementById('sortPublic');
+    const $apply = document.getElementById('applyFilters');
+    const $loadMore = document.getElementById('loadMore');
+
+    $apply.addEventListener('click', () => {
+      state.q = $search.value.trim();
+      state.sort = $sort.value;
+      resetAndFetch();
+    });
+
+    $loadMore.addEventListener('click', () => {
+      if (state.loading) return;
+      if (state.page >= state.totalPages) return;
+      state.page += 1;
+      fetchAndRender(false);
+    });
+
+    function resetAndFetch() {
+      state.page = 1;
+      $list.innerHTML = '';
+      fetchAndRender(true);
+    }
+
+    async function fetchAndRender(isFirstPage) {
+      try {
+        state.loading = true;
+        const params = new URLSearchParams({ q: state.q, page: state.page, limit: state.limit, sort: state.sort });
+        const res = await fetch(`${BACKEND_BASE}/api/anketler/public?${params.toString()}`);
+        const data = await res.json();
+        if (!res.ok) throw new Error(data?.message || 'Liste alınamadı');
+
+        state.totalPages = data.totalPages || 1;
+        renderItems(data.items || [], isFirstPage);
+        renderMeta(data);
+      } catch (err) {
+        console.error(err);
+        if (isFirstPage) {
+          $list.innerHTML = `<div class="col-span-full bg-orange-50 border border-orange-200 text-orange-800 rounded-xl p-4">
+            Anket listesi yüklenemedi: ${escapeHtml(err.message)}
+          </div>`;
+        }
+      } finally {
+        state.loading = false;
+      }
+    }
+
+    function renderItems(items, clear) {
+      if (clear) $list.innerHTML = '';
+      if (!items.length && state.page === 1) {
+        $list.innerHTML = `<div class="col-span-full bg-gray-50 border rounded-xl p-6 text-center text-gray-600">
+          Gösterilecek herkese açık, aktif anket bulunamadı.
+        </div>`;
+        return;
+      }
+
+      const fr = document.createDocumentFragment();
+      items.forEach(it => {
+        const title = it.baslik ?? 'Başlıksız Anket';
+        const desc = it.aciklama ?? '';
+        const sc = it.shortCode;
+        const ends = it.bitisTarihi ? new Date(it.bitisTarihi) : null;
+        const endsStr = ends ? ends.toLocaleDateString() : '—';
+
+        const card = document.createElement('a');
+        card.href = `anket_cevapla.html?shortCode=${encodeURIComponent(sc)}`;
+        card.className = 'rounded-xl border bg-white hover:shadow-lg transition overflow-hidden flex flex-col no-underline';
+
+        card.innerHTML = `
+          <div class="w-full h-16 bg-gradient-to-br from-blue-50 to-purple-50 flex items-center justify-center text-2xl text-blue-500">
+            <i class="fas fa-list-ul"></i>
+          </div>
+          <div class="p-4 flex-1 flex flex-col">
+            <h4 class="font-semibold text-base mb-1 line-clamp-1 text-gray-800">${escapeHtml(title)}</h4>
+            <p class="text-sm text-gray-600 line-clamp-2 mb-3">${escapeHtml(desc)}</p>
+            <div class="mt-auto flex items-center justify-between text-sm text-gray-500">
+              <span>Bitiş: ${endsStr}</span>
+              <span class="px-3 py-1.5 rounded-lg bg-blue-600 text-white">Katıl</span>
+            </div>
+          </div>
+        `;
+        fr.appendChild(card);
+      });
+      $list.appendChild(fr);
+    }
+
+    function renderMeta(data) {
+      const start = (data.page - 1) * data.pageSize + 1;
+      const end = Math.min(data.page * data.pageSize, data.total);
+      $meta.textContent = data.total ? `${start}–${end} / ${data.total} anket` : '0 sonuç';
+
+      if (data.page >= data.totalPages) {
+        $loadMore.classList.add('opacity-50', 'pointer-events-none');
+      } else {
+        $loadMore.classList.remove('opacity-50', 'pointer-events-none');
+      }
+    }
+
+    function escapeHtml(str) {
+      return String(str).replace(/[&<>"']/g, s => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[s]));
+    }
+  </script>
+</body>
+</html>
